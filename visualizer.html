@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ULMS — Academic Data Structures & Algorithms Visualizer</title>
+<style>
+  :root {
+    --bg-main: #070b19;
+    --bg-card: rgba(16, 24, 48, 0.92);
+    --bg-elevated: #1c284a;
+    --bg-input: #0a1024;
+    --border: rgba(99, 102, 241, 0.32);
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --gold: #f59e0b;
+    --gold-light: #fde68a;
+    --royal: #3b82f6;
+    --indigo: #818cf8;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+    --purple: #c084fc;
+    --cyan: #22d3ee;
+    --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  body.light-theme {
+    --bg-main: #f1f5f9;
+    --bg-card: rgba(255, 255, 255, 0.96);
+    --bg-elevated: #e2e8f0;
+    --bg-input: #f8fafc;
+    --border: rgba(99, 102, 241, 0.25);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --gold: #d97706;
+    --gold-light: #b45309;
+    --card-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 8% 0%, rgba(99, 102, 241, 0.28), transparent 42%),
+      radial-gradient(circle at 92% 8%, rgba(245, 158, 11, 0.22), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(236, 72, 153, 0.16), transparent 45%),
+      radial-gradient(circle at 15% 92%, rgba(16, 185, 129, 0.16), transparent 45%),
+      var(--bg-main);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 18px;
+    min-height: 100vh;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes floatEmblem {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-4px) rotate(2deg); }
+  }
+  @keyframes pulseLive {
+    0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 10px #10b981; }
+    50% { opacity: 0.45; transform: scale(0.88); box-shadow: 0 0 2px #10b981; }
+  }
+  @keyframes dashFlow {
+    to { stroke-dashoffset: -24; }
+  }
+
+  /* Academic Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-top: 4px solid #fbbf24;
+    border-radius: 16px;
+    padding: 15px 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    animation: fadeSlideUp 0.4s ease-out;
+    color: #f8fafc;
+  }
+
+  .brand { display: flex; align-items: center; gap: 15px; }
+  .crest {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(168, 85, 247, 0.35));
+    border: 1.5px solid rgba(253, 230, 138, 0.65);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 18px rgba(251, 191, 36, 0.25);
+    animation: floatEmblem 3.8s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  .dept-tag { font-size: 11px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase; color: #fde68a; }
+  .brand h1 { margin: 2px 0; font-size: 19px; font-family: Georgia, 'Times New Roman', serif; color: #ffffff; }
+  .brand p { margin: 0; font-size: 12px; color: #cbd5e1; }
+
+  .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .live-badge {
+    display: flex; align-items: center; gap: 7px;
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.5);
+    color: #6ee7b7;
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulseLive 1.6s infinite; }
+
+  .btn-theme {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fde68a;
+    border: 1px solid rgba(253, 230, 138, 0.45);
+    padding: 8px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 12px;
+    transition: all 0.18s ease;
+  }
+  .btn-theme:hover { background: rgba(255, 255, 255, 0.2); }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b, #ea580c);
+    color: #090d16;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 12px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(245, 158, 11, 0.45); }
+
+  /* Colorful Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 8px;
+    background: var(--bg-card);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    padding: 7px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    box-shadow: var(--card-shadow);
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid transparent;
+    padding: 9px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+  .tab-btn:hover { color: var(--text-primary); background: rgba(99, 102, 241, 0.12); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #2563eb, #7c3aed, #db2777);
+    color: #ffffff;
+    border-color: rgba(253, 230, 138, 0.5);
+    box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeSlideUp 0.3s ease-out; }
+
+  /* Vibrant Gradient KPI Grid */
+  .stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 16px; }
+  .stat-card {
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: var(--card-shadow);
+  }
+  .stat-card:hover { transform: translateY(-3px); }
+  .kpi-blue { background: linear-gradient(135deg, rgba(37, 99, 235, 0.24), rgba(6, 182, 212, 0.16)); border: 1px solid rgba(59, 130, 246, 0.5); }
+  .kpi-green { background: linear-gradient(135deg, rgba(5, 150, 105, 0.24), rgba(16, 185, 129, 0.16)); border: 1px solid rgba(16, 185, 129, 0.5); }
+  .kpi-amber { background: linear-gradient(135deg, rgba(217, 119, 6, 0.24), rgba(245, 158, 11, 0.16)); border: 1px solid rgba(245, 158, 11, 0.5); }
+  .kpi-purple { background: linear-gradient(135deg, rgba(124, 58, 237, 0.24), rgba(219, 39, 119, 0.16)); border: 1px solid rgba(168, 85, 247, 0.5); }
+
+  .stat-label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.7px; font-weight: 700; }
+  .stat-value { font-size: 28px; font-weight: 800; margin-top: 4px; }
+  .stat-pill { font-size: 11px; padding: 5px 10px; border-radius: 8px; font-weight: 800; }
+
+  /* Cards */
+  .card {
+    background: var(--bg-card);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: var(--card-shadow);
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .card-title { margin: 0; font-size: 16px; font-family: Georgia, 'Times New Roman', serif; color: var(--gold-light); }
+  .complexity-badge {
+    font-family: monospace;
+    font-size: 12px;
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(59, 130, 246, 0.2));
+    color: var(--cyan);
+    border: 1px solid rgba(34, 211, 238, 0.45);
+    padding: 4px 11px;
+    border-radius: 7px;
+    font-weight: 700;
+  }
+  body.light-theme .complexity-badge { color: #0284c7; }
+
+  /* Search & Sort Controls */
+  .toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+  .search-input, .sort-select {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    outline: none;
+  }
+  .search-input { flex: 1; min-width: 210px; }
+  .search-input:focus, .sort-select:focus { border-color: var(--gold); }
+
+  .filter-chip {
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-chip.active {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #ffffff;
+    border-color: transparent;
+  }
+
+  /* Sorted Catalog Cards */
+  .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .cat-book-card {
+    display: flex; gap: 12px;
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.55), rgba(30, 27, 75, 0.45));
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  body.light-theme .cat-book-card { background: #f8fafc; }
+  .cat-book-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+
+  /* Architecture Table */
+  .arch-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .arch-table th {
+    text-align: left; color: var(--gold-light); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.6px; padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .arch-table td { padding: 11px 10px; border-bottom: 1px solid rgba(99, 102, 241, 0.18); }
+  .mono-pill {
+    font-family: monospace; font-size: 12px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(168, 85, 247, 0.22));
+    color: var(--indigo); border: 1px solid rgba(129, 140, 248, 0.45);
+    padding: 3px 9px; border-radius: 6px; font-weight: 700;
+  }
+  body.light-theme .mono-pill { color: #4338ca; }
+
+  /* Hash Table Rows */
+  .bucket-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 9px 12px;
+    background: linear-gradient(90deg, rgba(30, 41, 59, 0.55), rgba(15, 23, 42, 0.35));
+    border: 1px solid var(--border); border-radius: 11px; overflow-x: auto;
+  }
+  body.light-theme .bucket-row { background: #f8fafc; }
+  .bucket-idx {
+    color: #fff; font-family: monospace; font-weight: 800; font-size: 13px;
+    padding: 8px 12px; border-radius: 8px; min-width: 50px; text-align: center;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  }
+  .ptr-arrow { color: var(--gold); font-weight: bold; font-size: 16px; }
+  .null-pill {
+    font-family: monospace; font-size: 11px; color: var(--text-secondary);
+    background: var(--bg-input); border: 1px dashed var(--border); padding: 5px 10px; border-radius: 6px;
+  }
+  .book-node {
+    display: flex; align-items: flex-start; gap: 11px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.16));
+    border: 1.5px solid rgba(16, 185, 129, 0.55); border-radius: 11px;
+    padding: 10px 13px; font-size: 13px; min-width: 225px;
+    transition: transform 0.2s ease;
+  }
+  .book-node:hover { transform: translateY(-2px); }
+  .book-node.borrowed {
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.22), rgba(245, 158, 11, 0.18));
+    border: 1.5px solid rgba(244, 63, 94, 0.6);
+  }
+  .book-cover {
+    width: 36px; height: 48px; border-radius: 4px 8px 8px 4px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.45); position: relative;
+  }
+  .book-cover::after {
+    content: ''; position: absolute; right: 2px; top: 3px; bottom: 3px;
+    width: 2px; background: rgba(255,255,255,0.4);
+  }
+  .book-id { font-weight: 800; color: #10b981; font-family: monospace; font-size: 12px; }
+  .book-node.borrowed .book-id { color: #f43f5e; }
+  .book-title { font-weight: 700; margin-top: 2px; }
+  .book-meta { font-size: 11px; color: var(--text-secondary); margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(148,163,184,0.2); }
+  .queue-tag {
+    display: inline-block; background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(234, 88, 12, 0.25));
+    color: var(--gold-light); border: 1px solid rgba(245, 158, 11, 0.5); padding: 2px 7px; border-radius: 5px;
+    font-family: monospace; font-size: 11px; margin-top: 4px; font-weight: 700;
+  }
+
+  /* Graph */
+  .graph-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; color: var(--text-secondary); }
+  .graph-box { background: radial-gradient(circle at center, #111b33, #060913); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+  .graph-box svg { width: 100%; height: 320px; }
+  .animated-edge { stroke-dasharray: 6 6; animation: dashFlow 1.2s linear infinite; }
+  .graph-node-g { cursor: pointer; }
+  .traversal-banner {
+    margin-top: 10px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #7dd3fc; padding: 8px 12px; border-radius: 8px; font-family: monospace; font-size: 12px; text-align: left;
+  }
+
+  /* Linked List & Huffman */
+  .ll-list { display: flex; flex-direction: column; gap: 10px; }
+  .ll-item {
+    display: flex; align-items: center; gap: 12px;
+    background: linear-gradient(90deg, rgba(30, 41, 59, 0.65), rgba(15, 23, 42, 0.55));
+    border: 1px solid var(--border); border-left: 5px solid var(--emerald);
+    padding: 12px 14px; border-radius: 10px; font-size: 13px;
+  }
+  body.light-theme .ll-item { background: #f8fafc; }
+  .ll-badge {
+    font-family: monospace; font-size: 11px; font-weight: 800;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.22));
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    color: #10b981; padding: 4px 9px; border-radius: 6px;
+  }
+  .huff-tree-box { background: #060913; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 14px; overflow-x: auto; }
+  .huff-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 9px; }
+  .huff-pill {
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(219, 39, 119, 0.14));
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    border-radius: 8px; padding: 8px 11px; font-family: monospace; font-size: 13px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .huff-char { color: #d946ef; font-weight: 800; }
+  .huff-bits { color: #0284c7; background: rgba(56, 189, 248, 0.18); padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+  body:not(.light-theme) .huff-bits { color: #38bdf8; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="crest">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="1.9">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="dept-tag">Department of Computer Science • CSC221 Data Structures</div>
+      <h1>University Library Management System</h1>
+      <p>Real-Time C++ Memory &amp; Algorithm Architecture Inspector</p>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="live-badge"><span class="dot"></span><span id="status">Syncing...</span></div>
+    <button class="btn-theme" onclick="toggleTheme()">Switch Theme</button>
+    <button class="btn-gold" onclick="loadState()">Refresh State</button>
+  </div>
+</header>
+
+<!-- Navigation Tabs -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('overview', this)">Academic Overview</button>
+  <button class="tab-btn" onclick="switchTab('catalog', this)">Search &amp; Sort Catalog</button>
+  <button class="tab-btn" onclick="switchTab('hash', this)">1. Hash Table &amp; Queues</button>
+  <button class="tab-btn" onclick="switchTab('graph', this)">2. Prerequisite Graph</button>
+  <button class="tab-btn" onclick="switchTab('history', this)">3. History Linked List</button>
+  <button class="tab-btn" onclick="switchTab('huffman', this)">4. Huffman Compression</button>
+</div>
+
+<!-- TAB 0: OVERVIEW -->
+<div id="tab-overview" class="tab-panel active">
+  <div class="stats-row">
+    <div class="stat-card kpi-blue">
+      <div><div class="stat-label">Total Catalog Volumes</div><div class="stat-value" id="statTotal" style="color:#3b82f6;">0</div></div>
+      <span class="stat-pill" style="background:rgba(59,130,246,0.22); color:#60a5fa;">Hash Table</span>
+    </div>
+    <div class="stat-card kpi-green">
+      <div><div class="stat-label">Available / Checked Out</div><div class="stat-value" id="statAvail" style="color:#10b981;">0 / 0</div></div>
+      <span class="stat-pill" style="background:rgba(16,185,129,0.22); color:#34d399;">O(1) Lookup</span>
+    </div>
+    <div class="stat-card kpi-amber">
+      <div><div class="stat-label">Students in Waitlist</div><div class="stat-value" id="statQueue" style="color:#f59e0b;">0</div></div>
+      <span class="stat-pill" style="background:rgba(245,158,11,0.22); color:#fbbf24;">FIFO Queue</span>
+    </div>
+    <div class="stat-card kpi-purple">
+      <div><div class="stat-label">Huffman Prefix Symbols</div><div class="stat-value" id="statHuff" style="color:#a855f7;">0</div></div>
+      <span class="stat-pill" style="background:rgba(168,85,247,0.22); color:#c084fc;">Min-Heap Tree</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">System Data Structures &amp; Asymptotic Complexity</h2>
+      <span class="complexity-badge">C++17 Core Engine</span>
+    </div>
+    <table class="arch-table">
+      <thead>
+        <tr>
+          <th>Library Module</th>
+          <th>Data Structure / Algorithm</th>
+          <th>Time Complexity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Book ID Indexing</td><td>Hash Table (Separate Chaining)</td><td><span class="mono-pill">O(1) avg</span></td></tr>
+        <tr><td>Title &amp; Author Lookup</td><td>QuickSort + Binary Search</td><td><span class="mono-pill">O(n log n) / O(log n)</span></td></tr>
+        <tr><td>Student Reservation Queue</td><td>Custom FIFO Linked Queue</td><td><span class="mono-pill">O(1)</span></td></tr>
+        <tr><td>Circulation Audit Trail</td><td>Singly Linked List (Head Insert)</td><td><span class="mono-pill">O(1)</span></td></tr>
+        <tr><td>Curriculum Prerequisites</td><td>Directed Adjacency List + BFS / DFS</td><td><span class="mono-pill">O(V + E)</span></td></tr>
+        <tr><td>Binary Log Compression</td><td>Min-Heap + Huffman Prefix Tree</td><td><span class="mono-pill">O(k log k)</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TAB: SEARCH & SORT CATALOG -->
+<div id="tab-catalog" class="tab-panel">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Live Catalog Search &amp; Multi-Attribute Sorting</h2>
+      <span class="complexity-badge">QuickSort O(n log n) • Binary Search O(log n)</span>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="catSearchInput" class="search-input" placeholder="Search by Book ID, Title, or Borrower..." oninput="renderCatalogView()">
+      <select id="catSortSelect" class="sort-select" onchange="renderCatalogView()">
+        <option value="id-asc">Sort: Book ID (A &rarr; Z)</option>
+        <option value="title-asc">Sort: Title (A &rarr; Z)</option>
+        <option value="title-desc">Sort: Title (Z &rarr; A)</option>
+        <option value="status">Sort: Available First</option>
+      </select>
+      <button class="filter-chip active" onclick="setCatStatus('all', this)">All</button>
+      <button class="filter-chip" onclick="setCatStatus('avail', this)">Available</button>
+      <button class="filter-chip" onclick="setCatStatus('out', this)">Checked Out</button>
+    </div>
+    <div id="catalogGrid" class="catalog-grid"></div>
+  </div>
+</div>
+
+<!-- TAB 1: HASH TABLE & QUEUES -->
+<div id="tab-hash" class="tab-panel">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Hash Table Buckets (Separate Chaining) &amp; Waitlist Queues</h2>
+      <span class="complexity-badge">Search / Insert: O(1) avg</span>
+    </div>
+    <div id="hashView"></div>
+  </div>
+</div>
+
+<!-- TAB 2: CATEGORY GRAPH -->
+<div id="tab-graph" class="tab-panel">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Academic Category Prerequisite Directed Graph</h2>
+      <span class="complexity-badge">BFS / DFS: O(V + E)</span>
+    </div>
+    <div class="graph-controls">
+      <span>Click any category node below to trace its live <strong>BFS</strong> &amp; <strong>DFS</strong> reachability path:</span>
+      <button class="filter-chip" onclick="selectedRoot=null; renderGraphSVG(latestData.graph);">Reset Highlight</button>
+    </div>
+    <div class="graph-box">
+      <svg id="graphSvg" viewBox="0 0 560 320"></svg>
+      <div id="traversalOutput" class="traversal-banner">Click any category node to inspect BFS / DFS traversal order</div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: HISTORY LINKED LIST -->
+<div id="tab-history" class="tab-panel">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Circulation History Singly Linked List (HEAD at Top)</h2>
+      <span class="complexity-badge">Head Insert: O(1)</span>
+    </div>
+    <div id="historyView" class="ll-list"></div>
+  </div>
+</div>
+
+<!-- TAB 4: HUFFMAN COMPRESSION -->
+<div id="tab-huffman" class="tab-panel">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Huffman Binary Prefix Tree &amp; Bit-Level Compression</h2>
+      <span class="complexity-badge">Build: O(k log k) • Encode: O(N)</span>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px;">
+      <div class="stat-card kpi-blue" style="padding:10px 14px;">
+        <div><div class="stat-label">Original Raw Log</div><div id="compRawBytes" style="font-size:20px; font-weight:800; color:#3b82f6; margin-top:3px;">0 bytes</div></div>
+      </div>
+      <div class="stat-card kpi-purple" style="padding:10px 14px;">
+        <div><div class="stat-label">Compressed Binary (.bin)</div><div id="compBinBytes" style="font-size:20px; font-weight:800; color:#a855f7; margin-top:3px;">0 bytes</div></div>
+      </div>
+      <div class="stat-card kpi-green" style="padding:10px 14px;">
+        <div><div class="stat-label">Storage Saved</div><div id="compSavedPct" style="font-size:20px; font-weight:800; color:#10b981; margin-top:3px;">0.0%</div></div>
+      </div>
+    </div>
+
+    <div id="huffTreeWrapper" class="huff-tree-box" style="display:none;">
+      <svg id="huffTreeSvg" viewBox="0 0 640 240" style="width:100%; height:240px;"></svg>
+    </div>
+
+    <div id="huffView" class="huff-grid"></div>
+  </div>
+</div>
+
+<script>
+let latestData = null;
+let catStatus = 'all';
+let selectedRoot = null;
+
+const bookColors = [
+  ['#2563eb', '#1d4ed8'], ['#7c3aed', '#5b21b6'], ['#059669', '#047857'],
+  ['#d97706', '#b45309'], ['#db2777', '#9d174d'], ['#0891b2', '#0e7490']
+];
+
+const bucketGradients = [
+  'linear-gradient(135deg, #2563eb, #1d4ed8)',
+  'linear-gradient(135deg, #7c3aed, #6d28d9)',
+  'linear-gradient(135deg, #db2777, #be185d)',
+  'linear-gradient(135deg, #ea580c, #c2410c)',
+  'linear-gradient(135deg, #059669, #047857)',
+  'linear-gradient(135deg, #0284c7, #0369a1)',
+  'linear-gradient(135deg, #4f46e5, #4338ca)',
+  'linear-gradient(135deg, #9333ea, #7e22ce)',
+  'linear-gradient(135deg, #e11d48, #be123c)',
+  'linear-gradient(135deg, #0d9488, #0f766e)'
+];
+
+function toggleTheme() {
+  document.body.classList.toggle('light-theme');
+}
+
+function getBookSVG(id, isBorrowed) {
+  const num = parseInt(id.replace(/\D/g, ''), 10) || 1;
+  const pair = isBorrowed ? ['#e11d48', '#9f1239'] : bookColors[num % bookColors.length];
+  return `
+    <div class="book-cover" style="background: linear-gradient(135deg, ${pair[0]}, ${pair[1]}); border-left: 4px solid #fde68a;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+    </div>`;
+}
+
+function switchTab(tabName, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabName).classList.add('active');
+  btn.classList.add('active');
+}
+
+function setCatStatus(mode, btn) {
+  catStatus = mode;
+  document.querySelectorAll('#tab-catalog .filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderCatalogView();
+}
+
+function renderCatalogView() {
+  if (!latestData) return;
+  const query = (document.getElementById('catSearchInput').value || '').toLowerCase().trim();
+  const sortMode = document.getElementById('catSortSelect').value;
+
+  let allBooks = [];
+  latestData.hashTable.forEach(b => {
+    b.books.forEach(bk => allBooks.push({ ...bk, bucket: b.bucket }));
+  });
+
+  allBooks = allBooks.filter(bk => {
+    if (catStatus === 'avail' && !bk.avail) return false;
+    if (catStatus === 'out' && bk.avail) return false;
+    if (!query) return true;
+    return bk.id.toLowerCase().includes(query) ||
+           bk.title.toLowerCase().includes(query) ||
+           (bk.borrowedBy && bk.borrowedBy.toLowerCase().includes(query));
+  });
+
+  allBooks.sort((a, b) => {
+    if (sortMode === 'id-asc') return a.id.localeCompare(b.id);
+    if (sortMode === 'title-asc') return a.title.localeCompare(b.title);
+    if (sortMode === 'title-desc') return b.title.localeCompare(a.title);
+    if (sortMode === 'status') return (b.avail ? 1 : 0) - (a.avail ? 1 : 0);
+    return 0;
+  });
+
+  const grid = document.getElementById('catalogGrid');
+  if (allBooks.length === 0) {
+    grid.innerHTML = '<p style="color:#64748b; font-size:14px;">No matching books found in catalog.</p>';
+    return;
+  }
+
+  grid.innerHTML = allBooks.map(bk => `
+    <div class="cat-book-card">
+      ${getBookSVG(bk.id, !bk.avail)}
+      <div style="flex:1;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="book-id">${bk.id}</span>
+          <span style="font-size:10px; color:var(--text-secondary); font-family:monospace;">Bucket [${bk.bucket}]</span>
+        </div>
+        <div class="book-title">${bk.title}</div>
+        <div class="book-meta">
+          Status: <strong>${bk.avail ? 'Available' : 'Borrowed by ' + bk.borrowedBy}</strong>
+          ${!bk.avail && bk.waitlist !== '[Empty]' ? `<br><span class="queue-tag">Q: ${bk.waitlist}</span>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderHashTable(hashTable) {
+  document.getElementById('hashView').innerHTML = hashTable.map(b => {
+    const bgGrad = bucketGradients[b.bucket % bucketGradients.length];
+    const chainHTML = b.books.length === 0
+      ? '<span class="null-pill">NULL</span>'
+      : b.books.map(bk => `
+          <div class="book-node ${bk.avail ? '' : 'borrowed'}">
+            ${getBookSVG(bk.id, !bk.avail)}
+            <div>
+              <div><span class="book-id">${bk.id}</span> • ${bk.avail ? 'Available' : 'Checked Out'}</div>
+              <div class="book-title">${bk.title}</div>
+              ${bk.avail ? '' : `
+                <div class="book-meta">
+                  Borrower: <strong>${bk.borrowedBy}</strong><br>
+                  <span class="queue-tag">Q: ${bk.waitlist}</span>
+                </div>`}
+            </div>
+          </div>
+        `).join('<span class="ptr-arrow">&rarr;</span>') + '<span class="ptr-arrow">&rarr;</span><span class="null-pill">NULL</span>';
+
+    return `
+      <div class="bucket-row">
+        <div class="bucket-idx" style="background:${bgGrad};">[${b.bucket}]</div>
+        <span class="ptr-arrow">&rarr;</span>
+        ${chainHTML}
+      </div>`;
+  }).join('');
+}
+
+function computeBFSandDFS(graph, startNode) {
+  const adj = {};
+  (graph.nodes || []).forEach(n => adj[n] = []);
+  (graph.edges || []).forEach(e => { if (adj[e.from]) adj[e.from].push(e.to); });
+
+  const bfsOrder = [];
+  const visitedBfs = new Set([startNode]);
+  const q = [startNode];
+  while (q.length > 0) {
+    const u = q.shift();
+    bfsOrder.push(u);
+    (adj[u] || []).forEach(v => {
+      if (!visitedBfs.has(v)) { visitedBfs.add(v); q.push(v); }
+    });
+  }
+
+  const dfsOrder = [];
+  const visitedDfs = new Set();
+  function dfs(u) {
+    visitedDfs.add(u);
+    dfsOrder.push(u);
+    (adj[u] || []).forEach(v => { if (!visitedDfs.has(v)) dfs(v); });
+  }
+  dfs(startNode);
+
+  return { bfsOrder, dfsOrder, reachable: visitedBfs };
+}
+
+function renderGraphSVG(graph) {
+  const svg = document.getElementById('graphSvg');
+  const nodes = graph.nodes || [];
+  const edges = graph.edges || [];
+  if (nodes.length === 0) return;
+
+  const root = selectedRoot && nodes.includes(selectedRoot) ? selectedRoot : nodes[0];
+  const { bfsOrder, dfsOrder, reachable } = computeBFSandDFS(graph, root);
+  document.getElementById('traversalOutput').innerHTML =
+    `<strong>Selected Root [${root}]</strong><br>BFS Path: ${bfsOrder.join(' &rarr; ')}<br>DFS Path: ${dfsOrder.join(' &rarr; ')}`;
+
+  const level = {};
+  nodes.forEach(n => level[n] = 0);
+  for (let pass = 0; pass < nodes.length; pass++) {
+    edges.forEach(e => { if (level[e.to] <= level[e.from]) level[e.to] = level[e.from] + 1; });
+  }
+
+  const maxLvl = Math.max(...Object.values(level), 0);
+  const cols = {};
+  nodes.forEach(n => { const l = level[n]; if (!cols[l]) cols[l] = []; cols[l].push(n); });
+
+  const pos = {};
+  const width = 560, height = 320, xPad = 78;
+  const xStep = maxLvl > 0 ? (width - xPad * 2) / maxLvl : 0;
+
+  Object.keys(cols).forEach(l => {
+    const list = cols[l];
+    const yStep = height / (list.length + 1);
+    list.forEach((name, idx) => {
+      pos[name] = { x: maxLvl === 0 ? width / 2 : xPad + Number(l) * xStep, y: (idx + 1) * yStep };
+    });
+  });
+
+  const nodePalettes = ['#3b82f6', '#a855f7', '#10b981', '#f59e0b', '#ec4899', '#06b6d4'];
+  let html = `<defs><marker id="arrowhead" markerWidth="9" markerHeight="7" refX="31" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#fde68a" /></marker></defs>`;
+
+  edges.forEach(e => {
+    const p1 = pos[e.from], p2 = pos[e.to];
+    const activeEdge = reachable.has(e.from) && reachable.has(e.to);
+    if (p1 && p2) {
+      html += `<line class="${activeEdge ? 'animated-edge' : ''}" x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
+                stroke="${activeEdge ? '#38bdf8' : '#334155'}" stroke-width="${activeEdge ? '2.5' : '1.4'}"
+                stroke-opacity="${activeEdge ? '0.95' : '0.45'}" marker-end="url(#arrowhead)" />`;
+    }
+  });
+
+  nodes.forEach((n, i) => {
+    const p = pos[n];
+    const isSelected = (n === root);
+    const isReachable = reachable.has(n);
+    const strokeCol = isSelected ? '#fde68a' : (isReachable ? nodePalettes[i % nodePalettes.length] : '#334155');
+    const label = n.length > 15 ? n.slice(0, 14) + '…' : n;
+    html += `
+      <g class="graph-node-g" opacity="${isReachable ? '1' : '0.45'}" transform="translate(${p.x}, ${p.y})"
+         onclick="selectedRoot='${n.replace(/'/g, "\\'")}'; renderGraphSVG(latestData.graph);">
+        <rect x="-60" y="-18" width="120" height="36" rx="18"
+              fill="${isSelected ? '#311042' : '#131c31'}" stroke="${strokeCol}" stroke-width="${isSelected ? '3' : '2.4'}"/>
+        <text x="0" y="4" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">${label}</text>
+      </g>`;
+  });
+
+  svg.innerHTML = html;
+}
+
+function renderHuffmanTreeSVG(codes) {
+  const wrapper = document.getElementById('huffTreeWrapper');
+  const svg = document.getElementById('huffTreeSvg');
+  if (!codes || codes.length === 0) { wrapper.style.display = 'none'; return; }
+  wrapper.style.display = 'block';
+
+  const root = { label: 'ROOT', left: null, right: null };
+  codes.slice(0, 16).forEach(item => {
+    let curr = root;
+    for (const bit of item.code) {
+      if (bit === '0') { if (!curr.left) curr.left = { label: '', left: null, right: null }; curr = curr.left; }
+      else { if (!curr.right) curr.right = { label: '', left: null, right: null }; curr = curr.right; }
+    }
+    curr.label = item.char;
+  });
+
+  let leafX = 30;
+  function layout(node, depth) {
+    if (!node) return;
+    if (!node.left && !node.right) { node.x = leafX; leafX += 38; node.y = 28 + depth * 34; return; }
+    layout(node.left, depth + 1);
+    layout(node.right, depth + 1);
+    const lx = node.left ? node.left.x : node.right.x;
+    const rx = node.right ? node.right.x : node.left.x;
+    node.x = (lx + rx) / 2;
+    node.y = 28 + depth * 34;
+  }
+  layout(root, 0);
+
+  svg.setAttribute('viewBox', `0 0 ${Math.max(640, leafX + 20)} 240`);
+  let html = '';
+  function drawEdges(node) {
+    if (!node) return;
+    if (node.left) { html += `<line x1="${node.x}" y1="${node.y}" x2="${node.left.x}" y2="${node.left.y}" stroke="#22d3ee" stroke-width="1.6"/>`; drawEdges(node.left); }
+    if (node.right) { html += `<line x1="${node.x}" y1="${node.y}" x2="${node.right.x}" y2="${node.right.y}" stroke="#e879f9" stroke-width="1.6"/>`; drawEdges(node.right); }
+  }
+  function drawNodes(node) {
+    if (!node) return;
+    if (!node.left && !node.right) {
+      html += `<rect x="${node.x - 15}" y="${node.y - 11}" width="30" height="22" rx="6" fill="#311042" stroke="#fde68a" stroke-width="1.6"/>
+               <text x="${node.x}" y="${node.y + 4}" fill="#fde68a" font-size="10" font-family="monospace" font-weight="700" text-anchor="middle">${node.label}</text>`;
+    } else {
+      html += `<circle cx="${node.x}" cy="${node.y}" r="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>`;
+    }
+    drawNodes(node.left);
+    drawNodes(node.right);
+  }
+  drawEdges(root);
+  drawNodes(root);
+  svg.innerHTML = html;
+}
+
+async function loadState() {
+  try {
+    const res = await fetch('state.json?t=' + Date.now());
+    const data = await res.json();
+    latestData = data;
+    document.getElementById('status').textContent = 'Synced • ' + new Date().toLocaleTimeString();
+
+    let totalBooks = 0, availBooks = 0, issuedBooks = 0, waitingStudents = 0;
+    data.hashTable.forEach(b => {
+      totalBooks += b.books.length;
+      b.books.forEach(bk => {
+        if (bk.avail) availBooks++; else issuedBooks++;
+        if (bk.waitlist && bk.waitlist !== '[Empty]') {
+          waitingStudents += bk.waitlist.split('->').length - 2;
+        }
+      });
+    });
+
+    renderCatalogView();
+    renderHashTable(data.hashTable);
+    renderGraphSVG(data.graph);
+
+    const borderAccents = ['#10b981', '#3b82f6', '#a855f7', '#f59e0b', '#ec4899'];
+    document.getElementById('historyView').innerHTML = data.history.map((h, idx) => `
+      <div class="ll-item" style="border-left-color:${borderAccents[idx % borderAccents.length]};">
+        <span class="ll-badge">${idx === 0 ? 'HEAD' : 'NODE #' + (idx + 1)}</span>
+        <span>${h}</span>
+      </div>`
+    ).join('') + '<div class="null-pill" style="width:fit-content;">&darr; NULL</div>';
+
+    renderHuffmanTreeSVG(data.huffman);
+
+    const cs = data.compressionStats || {};
+    const rawB = cs.rawBytes || 0;
+    const binB = cs.binBytes || 0;
+    const saved = rawB > 0 ? Math.max(0, ((1 - binB / rawB) * 100)).toFixed(1) : '0.0';
+    document.getElementById('compRawBytes').textContent = rawB + ' bytes';
+    document.getElementById('compBinBytes').textContent = binB + ' bytes';
+    document.getElementById('compSavedPct').textContent = saved + '%';
+
+    document.getElementById('huffView').innerHTML = data.huffman.length === 0
+      ? '<p style="color:#64748b; font-size:14px; grid-column:1/-1;">Run Option 10 in C++ terminal to generate Huffman prefix codes.</p>'
+      : data.huffman.map(c => `<div class="huff-pill"><span class="huff-char">${c.char}</span><span class="huff-bits">${c.code}</span></div>`).join('');
+
+    document.getElementById('statTotal').textContent = totalBooks;
+    document.getElementById('statAvail').textContent = `${availBooks} / ${issuedBooks}`;
+    document.getElementById('statQueue').textContent = Math.max(0, waitingStudents);
+    document.getElementById('statHuff').textContent = data.huffman.length;
+  } catch (e) {
+    document.getElementById('status').textContent = 'Retrying sync...';
+  }
+}
+
+loadState();
+setInterval(loadState, 1500);
+</script>
+</body>
+</html>

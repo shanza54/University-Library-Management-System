@@ -1,0 +1,6 @@
+*.exe
+*.o
+ulms
+raw_logs.txt
+compressed_logs.bin
+state.json
